@@ -12,9 +12,12 @@ use zxcvbn::matching::patterns::MatchPattern;
 use zxcvbn::matching::Match;
 use zxcvbn::{zxcvbn, Entropy};
 
-/// zxcvbn's result can differ from one call to the next, as it depends on the order of its hash maps, so call it this
-/// many times and use the lowest.
-const CALLS: usize = 12;
+/// zxcvbn's result can differ from one call to the next, as it depends on the order of its hash maps, so call it several
+/// times and use the lowest. One call can miss that more than half the time, so 12 calls are too few: 1 run in 750 differed.
+/// Long texts take longer, and what they need is far more than any threshold, so there are fewer calls for them.
+fn calls(text: &str) -> usize {
+    if text.chars().count() <= 50 { 48 } else { 12 }
+}
 
 /// zxcvbn rates only this many characters, so the others are not rated either.
 const MAX_CHARS: usize = 100;
@@ -54,7 +57,7 @@ pub fn estimate(password: &str) -> Estimate {
         return Estimate { guesses: 0.0, zxcvbn: zxcvbn("", &[]) };
     }
 
-    let results: Vec<Entropy> = (0..CALLS).map(|_| zxcvbn(&password, &[])).collect();
+    let results: Vec<Entropy> = (0..calls(&password)).map(|_| zxcvbn(&password, &[])).collect();
     let parts = results.iter().map(|result| sequence_guesses(result.sequence())).fold(f64::INFINITY, f64::min);
     let lowest = results
         .into_iter()
@@ -179,7 +182,7 @@ fn without_substitutions(text: &str) -> String {
 
 /// The guesses for a run of only letters, or of only digits, by the parts that zxcvbn finds in it.
 fn lowest_sequence(run: &str) -> f64 {
-    (0..CALLS)
+    (0..calls(run))
         .map(|_| {
             zxcvbn(run, &[])
                 .sequence()
@@ -335,7 +338,7 @@ mod tests {
     fn the_same_every_time() {
         for password in ["belly-therein-flank1|5", "peers-qwerty-6hra|8"] {
             let first = estimate(password).guesses;
-            assert!((0..30).all(|_| estimate(password).guesses == first), "{password}");
+            assert!((0..40).all(|_| estimate(password).guesses == first), "{password}");
         }
     }
 }

@@ -15,9 +15,9 @@
         packages = {
           default = pkgs.rustPlatform.buildRustPackage {
             pname = "mrld";
-            version = "0.1.17";
+            version = "0.1.18";
             src = self;
-            cargoHash = "sha256-XSppoD1HFQsKO+UnZhWFpEm0i//8JDImvZJo9FJr3Eo=";
+            cargoHash = "sha256-R7golKjSec6ZjpQM/8Rk8j+Kyef86ynz4VgZkRnNluk=";
             meta = with pkgs.lib; {
               description = "Password strength evaluator";
               homepage = "https://github.com/phoggy/mrld";
