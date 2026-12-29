@@ -14,7 +14,8 @@
 name: Release
 
 # Changed by hand from what cargo-dist generates (see allow-dirty in Cargo.toml): the tests run first, only the job that
-# creates the release can write to this repository, actions are pinned to a commit, and builds use no cache.
+# creates the release can write to this repository, actions are pinned to a commit, cargo-dist to a checksum, and builds use
+# no cache.
 permissions:
   contents: read
 
@@ -72,10 +73,8 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - name: Install cargo-dist
-        # we specify bash to get pipefail; it guards against the `curl` command
-        # failing. otherwise `sh` won't catch that `curl` returned non-0
         shell: bash
-        run: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.11.1/cargo-dist-installer.sh | sh"
+        run: .github/install-cargo-dist.sh
       # sure would be cool if github gave us proper conditionals...
       # so here's a doubly-nested ternary-via-truthiness to try to provide the best possible
       # functionality based on whether this is a pull_request, and whether it's from a fork.
@@ -123,7 +122,8 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - name: Install cargo-dist
-        run: ${{ matrix.install_dist }}
+        shell: bash
+        run: .github/install-cargo-dist.sh
       # Get the dist-manifest
       - name: Fetch local artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -176,7 +176,7 @@ jobs:
           persist-credentials: false
       - name: Install cargo-dist
         shell: bash
-        run: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.11.1/cargo-dist-installer.sh | sh"
+        run: .github/install-cargo-dist.sh
       # Get all the local artifacts for the global tasks to use (for e.g. checksums)
       - name: Fetch local artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -222,7 +222,8 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - name: Install cargo-dist
-        run: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.11.1/cargo-dist-installer.sh | sh"
+        shell: bash
+        run: .github/install-cargo-dist.sh
       # Fetch artifacts from scratch-storage
       - name: Fetch artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
