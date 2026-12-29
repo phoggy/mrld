@@ -17,11 +17,11 @@
             pname = "mrld";
             version = "0.1.17";
             src = self;
-            cargoHash = "sha256-y9g8WsqxhmV+nI53PxaDVOs6zbNYWMVv6ZMxm9cDXqI=";
+            cargoHash = "sha256-XSppoD1HFQsKO+UnZhWFpEm0i//8JDImvZJo9FJr3Eo=";
             meta = with pkgs.lib; {
               description = "Password strength evaluator";
               homepage = "https://github.com/phoggy/mrld";
-              license = licenses.gpl3Only;
+              license = licenses.mit;
             };
           };
         };
