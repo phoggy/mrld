@@ -1,0 +1,35 @@
+# Builds for every platform as the release workflow does, but publishes nothing. Run it before pushing a release's tag; it
+# also runs when what the release workflow uses changes.
+name: Check release build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/**', 'Cargo.toml', 'Cargo.lock']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # as cargo-dist chooses them, from github-custom-runners in Cargo.toml
+        include:
+          - { target: aarch64-apple-darwin, runner: macos-latest }
+          - { target: x86_64-apple-darwin, runner: macos-latest }
+          - { target: aarch64-unknown-linux-gnu, runner: ubuntu-24.04-arm }
+          - { target: x86_64-unknown-linux-gnu, runner: ubuntu-latest }
+          - { target: x86_64-pc-windows-msvc, runner: windows-latest }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install cargo-dist
+        shell: bash
+        run: .github/install-cargo-dist.sh
+      - run: cargo test --locked
+      - run: cargo dist build --print=linkage --artifacts=local --target=${{ matrix.target }}

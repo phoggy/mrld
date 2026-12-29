@@ -34,8 +34,9 @@ else
 fi
 [[ ${actual%% *} == "${checksum}" ]] || { echo "wrong checksum for ${file}: ${actual%% *}" >&2; exit 1; }
 
-if [[ ${target} == *.zip ]]; then
-    unzip -q "${file}" -d "${dir}"
+if [[ ${target} == *.zip ]]; then # Git's bash, which has no unzip
+    powershell -NoProfile -Command "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue';
+        Expand-Archive -LiteralPath '$(cygpath -w "${file}")' -DestinationPath '$(cygpath -w "${dir}")'"
 else
     tar -xf "${file}" -C "${dir}"
 fi
