@@ -21,8 +21,13 @@ The tag of every release after 0.1.17 is signed with the maintainer's key, whose
 SHA256:ErAkumj15oZ7Fca6uchd7OIM7HN1SWI7o+wO7eCyxQA
 ```
 
-The [rayvn site](https://rayvn.ink/rayvn/) shows it too, as rayvn's releases are signed with the same key: the two should
-match. To check a release, put its version in place of `VERSION`:
+The [rayvn site](https://rayvn.ink/rayvn/#checking-a-release) shows it too, as rayvn's releases are signed with the
+same key: the two should match.
+
+**On GitHub:** open the release from the [releases page](https://github.com/phoggy/mrld/releases), and click **Verified**. The
+key fingerprint shown there should be the one above, without `SHA256:`. This takes GitHub's word for it.
+
+**Yourself, with git:** put the release's version in place of `VERSION`:
 
 ```bash
 git clone https://github.com/phoggy/mrld
@@ -31,5 +36,7 @@ echo 'phynix@phoggy.me ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMdhqok8jQdMwNgG1iDQM
 git -c gpg.ssh.allowedSignersFile=../release-signers tag -v vVERSION
 ```
 
-It should say `Good "git" signature for phynix@phoggy.me`, with that fingerprint. Homebrew and Nix do not check this
-signature when they install mrld.
+It should say `Good "git" signature for phynix@phoggy.me`, with that fingerprint.
+
+Both check the release on GitHub, not the copy you installed: Homebrew and Nix do not check this signature when they
+install mrld.
